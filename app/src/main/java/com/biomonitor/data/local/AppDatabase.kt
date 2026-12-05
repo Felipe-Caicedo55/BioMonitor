@@ -1,0 +1,40 @@
+
+package com.biomonitor.data.local
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+
+@Database(
+    entities = [PacienteEntity::class],
+    version = 1,
+    exportSchema = false
+)
+abstract class AppDatabase : RoomDatabase() {
+
+    abstract fun pacienteDao(): PacienteDao
+
+    companion object {
+
+        @Volatile
+        private var INSTANCE: AppDatabase? = null
+
+        fun obtenerInstancia(
+            context: Context
+        ): AppDatabase {
+
+            return INSTANCE ?: synchronized(this) {
+
+                INSTANCE ?: Room.databaseBuilder(
+                    context.applicationContext,
+                    AppDatabase::class.java,
+                    "biomonitor_db"
+                ).build().also {
+
+                    INSTANCE = it
+                }
+            }
+        }
+    }
+}
